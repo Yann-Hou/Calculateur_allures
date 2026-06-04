@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OM Athlétisme — Calculateur d’allures</title>
+  <style>
+    :root{
+      --navy:#052b55;
+      --blue:#008bd2;
+      --blue2:#006fba;
+      --light:#eef8ff;
+      --border:#cfe4f5;
+      --text:#082247;
+      --muted:#5d708a;
+      --white:#fff;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:linear-gradient(180deg,#f5fbff 0%,#fff 40%);
+    }
+    .hero{
+      min-height:135px;
+      padding:26px 32px;
+      background:
+        radial-gradient(circle at 85% -20%, #0aa8e8 0 16%, transparent 17%),
+        linear-gradient(120deg,#061d3a 0%,#083b70 55%,#052b55 100%);
+      color:#fff;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:20px;
+      overflow:hidden;
+      position:relative;
+    }
+    .hero:after{
+      content:"";
+      position:absolute;right:26px;top:-30px;width:105px;height:210px;
+      border-right:6px solid #fff;border-left:4px solid #fff;
+      transform:rotate(24deg);opacity:.9;
+    }
+    .brand{display:flex;align-items:center;gap:18px;z-index:1}
+    .logoBox{
+      width:78px;height:78px;border-radius:18px;border:2px dashed rgba(255,255,255,.45);
+      display:flex;align-items:center;justify-content:center;text-align:center;
+      font-weight:900;font-size:28px;color:#fff;background:rgba(255,255,255,.06)
+    }
+    .brand h1{margin:0;font-size:clamp(32px,5vw,58px);line-height:.95;letter-spacing:.5px}
+    .brand h1 span{color:#16a9e8}
+    .brand p{margin:8px 0 0;font-size:clamp(15px,2.2vw,25px);letter-spacing:4px}
+    .slogan{z-index:1;text-align:center;font-weight:900;font-style:italic;font-size:clamp(22px,3vw,34px);line-height:1.15;text-transform:uppercase}
+    .slogan span{color:#16a9e8;display:block}
+    main{max-width:1120px;margin:14px auto 40px;padding:0 14px}
+    .card{
+      background:rgba(255,255,255,.94);
+      border:1px solid var(--border);
+      border-radius:16px;
+      box-shadow:0 8px 24px rgba(5,43,85,.06);
+      padding:22px;
+      margin-bottom:14px;
+    }
+    .controls{
+      display:grid;
+      grid-template-columns:1fr 1fr 1.4fr;
+      gap:26px;
+      align-items:start;
+    }
+    label,.sectionTitle{
+      display:block;
+      color:#004b93;
+      font-weight:800;
+      font-size:14px;
+      text-transform:uppercase;
+      margin-bottom:12px;
+    }
+    select,input{
+      height:54px;border:1px solid #bdd7eb;border-radius:9px;background:white;
+      padding:0 14px;font-size:23px;color:#001a3b;
+      box-shadow:inset 0 1px 2px rgba(0,0,0,.03);
+    }
+    select{width:100%;max-width:230px;font-weight:700}
+    .timeInputs{display:flex;align-items:center;gap:8px}
+    .timeField{display:flex;flex-direction:column;align-items:center;gap:6px}
+    .timeField input{width:68px;text-align:center}
+    .colon{font-size:28px;font-weight:800;margin-top:-18px}
+    .hint{font-size:14px;color:var(--muted)}
+    .quickWrap{border-left:1px solid var(--border);padding-left:28px}
+    .quick{
+      display:flex;flex-wrap:wrap;gap:9px;align-items:center
+    }
+    button{
+      cursor:pointer;border:1px solid #acd0ea;background:#fff;color:#004b93;
+      min-height:42px;border-radius:9px;padding:0 16px;font-size:16px;font-weight:750;
+    }
+    button:hover{border-color:var(--blue);box-shadow:0 2px 8px rgba(0,139,210,.16)}
+    button.active{background:linear-gradient(135deg,var(--blue),var(--blue2));color:white;border-color:var(--blue2)}
+    #resetBtn{margin-left:auto}
+    .summary{
+      display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;overflow:hidden;
+    }
+    .metric{
+      padding:20px 24px;border-right:1px solid var(--border);
+      display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center;
+      background:linear-gradient(180deg,#fafdff,#f4fbff);
+    }
+    .metric:last-child{border-right:0}
+    .icon{font-size:34px;color:var(--blue2)}
+    .metricTitle{font-size:14px;text-transform:uppercase;color:#0057a8;font-weight:900}
+    .metricValue{font-size:26px;font-weight:900;margin-top:4px}
+    .metricSub{font-size:15px;margin-top:3px;color:#15395e}
+    .tableCard{padding:0;overflow:hidden}
+    table{width:100%;border-collapse:collapse;font-size:18px}
+    th{
+      background:linear-gradient(135deg,#007ed0,#0058a8);
+      color:#fff;text-transform:uppercase;padding:12px 16px;font-size:16px;
+    }
+    td{padding:7px 36px;border-top:1px solid #dbeaf5}
+    tr:nth-child(even) td{background:#fbfdff}
+    td:nth-child(2),th:nth-child(2){text-align:center}
+    tr.highlight td{background:#e9f6ff!important;color:#006abd;font-weight:900}
+    footer{
+      max-width:1120px;margin:0 auto 30px;padding:0 14px;text-align:center;
+    }
+    .footerMark{display:flex;align-items:center;justify-content:center;gap:28px;color:var(--blue2);font-weight:900}
+    .line{height:2px;background:var(--blue2);width:min(40%,420px)}
+    @media (max-width:850px){
+      .hero{padding:20px 18px;align-items:flex-start}
+      .logoBox{width:58px;height:58px;font-size:22px}
+      .brand{gap:12px}
+      .brand p{letter-spacing:2px}
+      .slogan{font-size:18px;text-align:right}
+      .controls{grid-template-columns:1fr;gap:22px}
+      .quickWrap{border-left:0;padding-left:0;border-top:1px solid var(--border);padding-top:18px}
+      #resetBtn{margin-left:0}
+      .summary{grid-template-columns:1fr 1fr}
+      .metric{border-bottom:1px solid var(--border)}
+      table{font-size:16px}
+      td{padding:8px 18px}
+    }
+    @media (max-width:520px){
+      .hero{display:block}
+      .slogan{margin-top:18px;text-align:left}
+      .summary{grid-template-columns:1fr}
+      .metric{border-right:0}
+      .card{padding:18px}
+      .quick button{flex:1 1 30%}
+      select{max-width:none}
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="brand">
+      <div class="logoBox" title="Remplace ce bloc par le logo du club">OM</div>
+      <div>
+        <h1><span>OM</span> ATHLÉTISME</h1>
+        <p>CALCULATEUR D’ALLURES</p>
+      </div>
+    </div>
+    <div class="slogan">Plus qu’un club<span>une famille.</span></div>
+  </header>
+
+  <main>
+    <section class="card controls">
+      <div>
+        <label for="distance">Distance cible</label>
+        <select id="distance"></select>
+      </div>
+
+      <div>
+        <label>Temps cible</label>
+        <div class="timeInputs">
+          <div class="timeField"><input id="hh" inputmode="numeric" maxlength="2" value="00"><span class="hint">hh</span></div>
+          <span class="colon">:</span>
+          <div class="timeField"><input id="mm" inputmode="numeric" maxlength="2" value="45"><span class="hint">mm</span></div>
+          <span class="colon">:</span>
+          <div class="timeField"><input id="ss" inputmode="numeric" maxlength="2" value="00"><span class="hint">ss</span></div>
+        </div>
+      </div>
+
+      <div class="quickWrap">
+        <div class="sectionTitle">Sélection rapide</div>
+        <div class="quick" id="quickButtons"></div>
+      </div>
+    </section>
+
+    <section class="card summary">
+      <div class="metric">
+        <div class="icon">⏱️</div>
+        <div><div class="metricTitle">Allure / 100 m</div><div id="pace100" class="metricValue">—</div><div id="pace100sub" class="metricSub">—</div></div>
+      </div>
+      <div class="metric">
+        <div class="icon">👟</div>
+        <div><div class="metricTitle">Allure / km</div><div id="paceKm" class="metricValue">—</div><div id="paceKmsub" class="metricSub">—</div></div>
+      </div>
+      <div class="metric">
+        <div class="icon">🏁</div>
+        <div><div class="metricTitle">Vitesse</div><div id="speed" class="metricValue">—</div><div class="metricSub">km/h</div></div>
+      </div>
+      <div class="metric">
+        <div class="icon">⚑</div>
+        <div><div class="metricTitle">Distance cible</div><div id="targetDist" class="metricValue">—</div><div class="metricTitle" style="margin-top:6px">Temps cible</div><div id="targetTime" class="metricSub" style="font-weight:900;font-size:20px">—</div></div>
+      </div>
+    </section>
+
+    <section class="card tableCard">
+      <table>
+        <thead><tr><th>Distance</th><th>Temps cumulé</th></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footerMark"><span class="line"></span><span>OM</span><span class="line"></span></div>
+  </footer>
+
+<script>
+const distances = [
+  ["400 m",400],["800 m",800],["1000 m",1000],["1500 m",1500],["Mile",1609.344],
+  ["2000 m",2000],["3000 m",3000],["5000 m",5000],["10 km",10000],["Semi",21097.5],["Marathon",42195]
+];
+
+const quick = [
+  ["800 m",800],["1000 m",1000],["1500 m",1500],["Mile",1609.344],
+  ["3000 m",3000],["5000 m",5000],["10 km",10000],["Semi",21097.5],["Marathon",42195]
+];
+
+const splitMeters = [
+  50,100,150,200,250,300,350,400,
+  500,600,700,800,900,1000,1100,1200,1300,1400,1500,
+  1609.344,2000,3000,4000,5000,10000,15000,21097.5,25000,30000,35000,42195
+];
+
+const labels = {
+  1609.344:"Mile (1609 m)",
+  21097.5:"Semi-marathon (21,097 km)",
+  42195:"Marathon (42,195 km)",
+  10000:"10 000 m",
+  15000:"15 km",
+  25000:"25 km",
+  30000:"30 km",
+  35000:"35 km"
+};
+
+const keyMeters = new Set([400,800,1000,1500,1609.344,2000,3000,4000,5000,10000,21097.5,42195]);
+
+const $ = id => document.getElementById(id);
+
+function pad(n){ return String(Math.max(0, Math.floor(n))).padStart(2,"0"); }
+
+function formatTime(seconds, decimals=false){
+  if(!isFinite(seconds) || seconds < 0) return "—";
+  if(decimals){
+    const whole = Math.floor(seconds);
+    const cs = Math.round((seconds - whole) * 100);
+    return `${pad(Math.floor(whole/60))}:${pad(whole%60)}.${pad(cs)}`;
+  }
+  const s = Math.round(seconds);
+  const h = Math.floor(s/3600);
+  const m = Math.floor((s%3600)/60);
+  const sec = s%60;
+  return `${pad(h)}:${pad(m)}:${pad(sec)}`;
+}
+
+function formatKmPace(seconds){
+  const s = Math.round(seconds);
+  const m = Math.floor(s/60);
+  const sec = s%60;
+  return `${m}:${pad(sec)}`;
+}
+
+function labelFor(m){
+  if(labels[m]) return labels[m];
+  if(m >= 10000 && m % 1000 === 0) return `${m/1000} km`;
+  return `${Math.round(m)} m`;
+}
+
+function totalSeconds(){
+  return (+$("hh").value || 0) * 3600 + (+$("mm").value || 0) * 60 + (+$("ss").value || 0);
+}
+
+function selectedDistance(){
+  return +$("distance").value;
+}
+
+function updateActive(){
+  const d = selectedDistance();
+  document.querySelectorAll(".quick button[data-m]").forEach(b => b.classList.toggle("active", Math.abs(+b.dataset.m - d) < 0.01));
+}
+
+function calculate(){
+  const total = totalSeconds();
+  const dist = selectedDistance();
+  const pacePerM = total / dist;
+  const tbody = $("tbody");
+  tbody.innerHTML = "";
+
+  $("pace100").textContent = formatTime(pacePerM * 100, true);
+  $("pace100sub").textContent = `${(pacePerM*100).toFixed(2)} s`;
+  $("paceKm").textContent = formatKmPace(pacePerM * 1000);
+  $("paceKmsub").textContent = `${Math.floor(pacePerM*1000/60)} min ${pad(Math.round(pacePerM*1000)%60)} s`;
+  $("speed").textContent = (dist/1000/(total/3600)).toFixed(2).replace(".",",");
+  $("targetDist").textContent = $("distance").selectedOptions[0].textContent;
+  $("targetTime").textContent = formatTime(total);
+
+  splitMeters.forEach(m => {
+    const tr = document.createElement("tr");
+    if(keyMeters.has(m)) tr.className = "highlight";
+    const td1 = document.createElement("td");
+    const td2 = document.createElement("td");
+    td1.textContent = labelFor(m);
+    td2.textContent = formatTime(pacePerM * m);
+    tr.append(td1, td2);
+    tbody.appendChild(tr);
+  });
+  updateActive();
+}
+
+function reset(){
+  $("distance").value = "10000";
+  $("hh").value = "00"; $("mm").value = "45"; $("ss").value = "00";
+  calculate();
+}
+
+function init(){
+  const select = $("distance");
+  distances.forEach(([label,m]) => {
+    const opt = document.createElement("option");
+    opt.value = m; opt.textContent = label;
+    select.appendChild(opt);
+  });
+  select.value = "10000";
+
+  const qb = $("quickButtons");
+  quick.forEach(([label,m]) => {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = label; btn.dataset.m = m;
+    btn.onclick = () => { select.value = String(m); calculate(); };
+    qb.appendChild(btn);
+  });
+  const resetBtn = document.createElement("button");
+  resetBtn.id = "resetBtn"; resetBtn.type = "button"; resetBtn.textContent = "↻ Réinitialiser";
+  resetBtn.onclick = reset;
+  qb.appendChild(resetBtn);
+
+  ["distance","hh","mm","ss"].forEach(id => $(id).addEventListener("input", calculate));
+  document.querySelectorAll("input").forEach(input => input.addEventListener("blur", () => { input.value = pad(+input.value || 0); calculate(); }));
+  calculate();
+}
+init();
+</script>
+</body>
+</html>
